@@ -11,7 +11,7 @@
     account: '0x0000000000000000000000000000000000000000',
     network: 'testnet',
     payout: 1,
-    symbol: 'ETH',
+    symbol: 'tDMD',
     hcaptcha_sitekey: '',
   });
   let isLoading = $state(false);
@@ -165,14 +165,13 @@
 </svelte:head>
 
 <main>
-  <section class="hero is-info is-fullheight">
+  <section class="hero is-fullheight">
     <div class="hero-head">
       <nav class="navbar">
-        <div class="container">
+        <div class="container px-5 py-2">
           <div class="navbar-brand">
-            <a class="navbar-item" href="/">
-              <span class="icon">{@html faucetIcon}</span>
-              <span><b>{faucetInfo.symbol} Faucet</b></span>
+            <a href="../.." class="logo">
+              <img src="/logo_dmd_full.svg" alt="DMD Logo" width="174"/>
             </a>
           </div>
           <div class="navbar-menu">
@@ -180,7 +179,7 @@
               <span class="navbar-item">
                 <a
                   class="button is-white is-outlined"
-                  href="https://github.com/chainflag/eth-faucet"
+                  href="https://github.com/DMDcoin/diamond-faucet"
                   target="_blank"
                   rel="noopener"
                 >
@@ -196,7 +195,7 @@
 
     <div class="hero-body">
       <div class="container has-text-centered">
-        <div class="column is-6 is-offset-3">
+        <div class="column holder">
           <h1 class="title">
             Receive {faucetInfo.payout}
             {faucetInfo.symbol} per request
@@ -221,7 +220,7 @@
               <p class="control">
                 <button
                   type="submit"
-                  class="button is-primary is-rounded"
+                  class="button is-primary is-rounded custom-button"
                   disabled={isLoading}
                   class:is-loading={isLoading}
                 >
@@ -237,14 +236,33 @@
 </main>
 
 <style>
-  .hero.is-info {
-    background:
-      linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-      url('/background.jpg') center / cover no-repeat;
+  .holder {
+    max-width: 700px;
+    margin: 0 auto;
   }
-  .hero .subtitle {
-    padding: 3rem 0;
-    line-height: 1.5;
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-weight: bold;
+    color: var(--cobalt);
+  }
+  .custom-button {
+    background-color: var(--saphire);
+    border-radius: 8px;
+    font-weight: bold;
+  }
+  .custom-button:hover {
+    background-color: var(--cobalt);
+  }
+  .input {
+    border-radius: 8px;
+  }
+  .input:focus {
+    border-color: var(--saphire);
+  }
+  .title {
+    font-weight: bold;
   }
   .box {
     border-radius: 19px;
