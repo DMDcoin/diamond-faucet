@@ -1,7 +1,6 @@
 <script>
   import { onMount } from 'svelte';
   import { toast, setDefaults as setToast } from 'bulma-toast';
-  import faucetIcon from './icons/faucet.svg?raw';
   import githubIcon from './icons/github.svg?raw';
 
   const ETH_ADDRESS_RE = /^(0x)?[0-9a-fA-F]{40}$/;
@@ -174,11 +173,11 @@
               <img src="/logo_dmd_full.svg" alt="DMD Logo" width="174"/>
             </a>
           </div>
-          <div class="navbar-menu">
+          <!-- <div class="navbar-menu">
             <div class="navbar-end">
               <span class="navbar-item">
                 <a
-                  class="button is-white is-outlined"
+                  class="button is-white is-outlined custom-button"
                   href="https://github.com/DMDcoin/diamond-faucet"
                   target="_blank"
                   rel="noopener"
@@ -188,7 +187,7 @@
                 </a>
               </span>
             </div>
-          </div>
+          </div> -->
         </div>
       </nav>
     </div>
