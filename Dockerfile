@@ -28,30 +28,22 @@ COPY --from=frontend /frontend-build/dist ./web/dist
 ENV CGO_ENABLED=0
 
 RUN go build -trimpath -ldflags "-s -w" -o /out/eth-faucet . && \
-    go build -trimpath -ldflags "-s -w" -o /out/discord-bot ./cmd/discord-bot
+    go build -trimpath -ldflags "-s -w" -o /out/discord-bot ./cmd/discord-bot && \
+    mkdir -p /out/data/faucet
 
 
-FROM alpine:3.21 AS discord-bot
-
-RUN apk add --no-cache ca-certificates && \
-    addgroup -S -g 2000 faucet && \
-    adduser -S -G faucet -u 2000 faucet
+FROM gcr.io/distroless/static-debian13:nonroot AS discord-bot
 
 COPY --from=backend /out/discord-bot /app/discord-bot
 
-USER 2000:2000
+USER nonroot:nonroot
 
 ENTRYPOINT ["/app/discord-bot"]
 
 
-FROM alpine:3.21 AS faucet
+FROM gcr.io/distroless/static-debian13:nonroot AS faucet
 
-RUN apk add --no-cache ca-certificates && \
-    addgroup -S -g 2000 faucet && \
-    adduser -S -G faucet -u 2000 faucet && \
-    mkdir -p /data/faucet && \
-    chown -R 2000:2000 /data
-
+COPY --chown=nonroot:nonroot --from=backend /out/data /data
 COPY --from=backend /out/eth-faucet /app/eth-faucet
 
 ENV FAUCET_DATADIR=/data/faucet \
@@ -61,11 +53,8 @@ ENV FAUCET_DATADIR=/data/faucet \
 
 VOLUME ["/data"]
 
-USER 2000:2000
+USER nonroot:nonroot
 
 EXPOSE 8080
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
 
 ENTRYPOINT ["/app/eth-faucet"]

@@ -38,8 +38,7 @@ services:
       target: discord-bot
     restart: unless-stopped
     depends_on:
-      faucet:
-        condition: service_healthy
+      - faucet
     secrets:
       - discord_bot_token
       - bot_api_secret
