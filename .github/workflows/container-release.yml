@@ -27,6 +27,7 @@ jobs:
     with:
       image-name: diamond-faucet
       target: faucet
+      severity-cutoff: high
     permissions:
       contents: read
       packages: write
@@ -40,6 +41,7 @@ jobs:
     with:
       image-name: diamond-faucet-discord-bot
       target: discord-bot
+      severity-cutoff: high
     permissions:
       contents: read
       packages: write
