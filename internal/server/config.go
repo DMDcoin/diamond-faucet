@@ -1,25 +1,25 @@
 package server
 
-type Config struct {
-	network         string
-	symbol          string
-	httpPort        int
-	interval        int
-	payout          float64
-	proxyCount      int
-	hcaptchaSiteKey string
-	hcaptchaSecret  string
-}
+import (
+	"math/big"
+	"time"
+)
 
-func NewConfig(network, symbol string, httpPort, interval, proxyCount int, payout float64, hcaptchaSiteKey, hcaptchaSecret string) *Config {
-	return &Config{
-		network:         network,
-		symbol:          symbol,
-		httpPort:        httpPort,
-		interval:        interval,
-		payout:          payout,
-		proxyCount:      proxyCount,
-		hcaptchaSiteKey: hcaptchaSiteKey,
-		hcaptchaSecret:  hcaptchaSecret,
-	}
+type Config struct {
+	Network            string
+	Symbol             string
+	HTTPPort           int
+	Interval           int
+	DataDir            string
+	Payout             *big.Int
+	MaxBalance         *big.Int
+	ProxyCount         int
+	ClaimTimeout       time.Duration
+	TurnstileSiteKey   string
+	TurnstileSecret    string
+	TurnstileHostnames string
+	ExplorerURL        string
+	Testnet            bool
+	ENSEnabled         bool
+	BotSecret          string
 }

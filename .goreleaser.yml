@@ -2,11 +2,14 @@ version: 2
 
 before:
   hooks:
-    - npm run build
-    - go mod tidy -compat=1.17
+    - pnpm run build
+    - go mod tidy
 
 builds:
-  - env:
+  - id: eth-faucet
+    main: .
+    binary: eth-faucet
+    env:
       - CGO_ENABLED=0
     goos:
       - linux
@@ -14,7 +17,23 @@ builds:
       - darwin
     ignore:
       - goos: darwin
-        goarch: 386
+        goarch: "386"
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w
+  - id: discord-bot
+    main: ./cmd/discord-bot
+    binary: discord-bot
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    ignore:
+      - goos: darwin
+        goarch: "386"
       - goos: windows
         goarch: arm64
     ldflags:

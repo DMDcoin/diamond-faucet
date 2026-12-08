@@ -1,10 +1,10 @@
 package main
 
 import (
-	"github.com/chainflag/eth-faucet/cmd"
+	"github.com/DMDcoin/diamond-faucet/cmd"
 )
 
-//go:generate npm run build
+//go:generate pnpm run build
 func main() {
 	cmd.Execute()
 }

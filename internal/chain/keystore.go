@@ -30,6 +30,7 @@ func ResolveKeyfilePath(keydir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
 	if !fileInfo.IsDir() {
 		return keydir, nil
 	}
@@ -39,6 +40,7 @@ func ResolveKeyfilePath(keydir string) (string, error) {
 		if file.IsDir() {
 			continue
 		}
+
 		if strings.HasPrefix(file.Name(), "UTC--") {
 			return filepath.Join(keydir, file.Name()), nil
 		}
