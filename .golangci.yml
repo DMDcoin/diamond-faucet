@@ -1,24 +1,41 @@
-run:
-  timeout: 5m
+version: "2"
 
 linters:
-  disable-all: true
+  default: none
   enable:
-    - gosimple
+    - goconst
     - govet
     - ineffassign
-    - goconst
-    - goimports
     - misspell
     - revive
+    - staticcheck
     - unconvert
     - unused
+  settings:
+    misspell:
+      locale: US
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - .github
+      - web
+      - third_party$
+      - builtin$
+      - examples$
 
-linters-settings:
-  misspell:
-    locale: US
-
-issues:
-  exclude-dirs:
-    - .github
-    - web
+formatters:
+  enable:
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - .github
+      - web
+      - third_party$
+      - builtin$
+      - examples$

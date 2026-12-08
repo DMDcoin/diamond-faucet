@@ -18,3 +18,10 @@
 .DS_Store
 
 password.txt
+.env
+/secrets/
+
+/eth-faucet
+/discord-bot
+/faucet-data/
+/web/node_modules/

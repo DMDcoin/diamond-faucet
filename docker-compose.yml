@@ -1,0 +1,66 @@
+services:
+  faucet:
+    build:
+      context: .
+      target: faucet
+    restart: always
+    stop_grace_period: 15s
+    ports:
+      - "8080:8080"
+    volumes:
+      - diamond-faucet-data:/data
+    secrets:
+      - private_key
+      - bot_api_secret
+      - turnstile_secret
+    environment:
+      WEB3_PROVIDER: ${WEB3_PROVIDER}
+      PRIVATE_KEY_FILE: /run/secrets/private_key
+      BOT_API_SECRET_FILE: /run/secrets/bot_api_secret
+      TURNSTILE_SECRET_FILE: /run/secrets/turnstile_secret
+      TURNSTILE_SITEKEY: ${TURNSTILE_SITEKEY:-}
+      TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}
+      CHAIN_ID: ${CHAIN_ID:-27772}
+      MAX_GAS_PRICE_GWEI: ${MAX_GAS_PRICE_GWEI:-100}
+      PROXY_COUNT: ${PROXY_COUNT:-0}
+      FAUCET_NAME: ${FAUCET_NAME:-DMD Diamond V4 Network}
+      FAUCET_SYMBOL: ${FAUCET_SYMBOL:-tDMD}
+      FAUCET_AMOUNT: ${FAUCET_AMOUNT:-0.5}
+      FAUCET_MAX_BALANCE: ${FAUCET_MAX_BALANCE:-5}
+      FAUCET_MINUTES: ${FAUCET_MINUTES:-1440}
+      FAUCET_TESTNET: ${FAUCET_TESTNET:-true}
+      FAUCET_ENS: ${FAUCET_ENS:-false}
+      FAUCET_EXPLORER_URL: ${FAUCET_EXPLORER_URL:-https://explorer.bitdiamonds.dev}
+
+  discord-bot:
+    build:
+      context: .
+      target: discord-bot
+    restart: unless-stopped
+    depends_on:
+      faucet:
+        condition: service_healthy
+    secrets:
+      - discord_bot_token
+      - bot_api_secret
+    environment:
+      DISCORD_BOT_TOKEN_FILE: /run/secrets/discord_bot_token
+      BOT_API_SECRET_FILE: /run/secrets/bot_api_secret
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_CHANNEL_IDS: ${DISCORD_CHANNEL_IDS:-}
+      DISCORD_ROLE_IDS: ${DISCORD_ROLE_IDS:-}
+      DISCORD_PREFIX: ${DISCORD_PREFIX:-!faucet}
+      FAUCET_API_URL: http://faucet:8080
+
+secrets:
+  private_key:
+    file: ./secrets/private_key
+  bot_api_secret:
+    file: ./secrets/bot_api_secret
+  turnstile_secret:
+    file: ./secrets/turnstile_secret
+  discord_bot_token:
+    file: ./secrets/discord_bot_token
+
+volumes:
+  diamond-faucet-data:
