@@ -1,0 +1,47 @@
+name: Container release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: container-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    with:
+      skip-docker: true
+    permissions:
+      contents: read
+
+  faucet:
+    name: Faucet
+    needs: ci
+    uses: DMDcoin/devops/.github/workflows/container-release.yml@64645a0a730070a1e55f9e92e8b07ea54d1ae522 # v1.1.0
+    with:
+      image-name: diamond-faucet
+      target: faucet
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+
+  discord-bot:
+    name: Discord bot
+    needs: ci
+    uses: DMDcoin/devops/.github/workflows/container-release.yml@64645a0a730070a1e55f9e92e8b07ea54d1ae522 # v1.1.0
+    with:
+      image-name: diamond-faucet-discord-bot
+      target: discord-bot
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
