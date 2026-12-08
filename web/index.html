@@ -1,19 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + Svelte</title>
+    <title>DMD Faucet</title>
 
     <style>
       :root {
-        --saphire: #030A49;
-        --cobalt: #0145B2;
-        --summerSky: #27B7ED;
-        --turquoise: #58C6EB;
-        --darkGray: #353B3E;
-        --white: #FFFFFF;
+        --saphire: #030a49;
+        --cobalt: #0145b2;
+        --summerSky: #27b7ed;
+        --turquoise: #58c6eb;
+        --darkGray: #353b3e;
+        --white: #ffffff;
       }
 
       body {
@@ -24,7 +24,9 @@
         background-image: url('/bg-grid.png');
         background-position: 0 0;
         background-size: 162px;
+        overflow-x: hidden;
       }
+
       .body-glow {
         z-index: -2;
         opacity: 0.5;
@@ -35,11 +37,12 @@
         height: 300px;
         position: fixed;
         top: 0;
-        bottom: auto;
         left: 0;
-        right: auto;
+        pointer-events: none;
+        will-change: transform;
       }
-      #app{
+
+      #app {
         z-index: 1;
         position: relative;
       }
@@ -47,18 +50,23 @@
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
     <div class="body-glow"></div>
+    <script type="module" src="/src/main.js"></script>
+    <script>
+      const floatingDiv = document.querySelector('.body-glow');
+      if (floatingDiv) {
+        const halfWidth = floatingDiv.offsetWidth / 2;
+        const halfHeight = floatingDiv.offsetHeight / 2;
+        document.addEventListener(
+          'mousemove',
+          (event) => {
+            const x = event.clientX - halfWidth;
+            const y = event.clientY - halfHeight;
+            floatingDiv.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          },
+          { passive: true },
+        );
+      }
+    </script>
   </body>
 </html>
-
-<script>
-  const floatingDiv = document.querySelector('.body-glow');
-  const divWidth = floatingDiv.offsetWidth;
-  const divHeight = floatingDiv.offsetHeight;
-  document.addEventListener('mousemove', (event) => {
-    const { clientX: mouseX, clientY: mouseY } = event;
-    floatingDiv.style.left = `${mouseX - divWidth / 2}px`;
-    floatingDiv.style.top = `${mouseY - divHeight / 2}px`;
-  });
-</script>

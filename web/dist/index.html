@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DMD Faucet</title>
+
+    <style>:root{--saphire:#030a49;--cobalt:#0145b2;--summerSky:#27b7ed;--turquoise:#58c6eb;--darkGray:#353b3e;--white:#fff}body{color:var(--darkGray);background-image:url(/bg-grid.png);background-position:0 0;background-size:162px;font-family:Arial,sans-serif;font-size:16px;font-weight:400;overflow-x:hidden}.body-glow{z-index:-2;opacity:.5;filter:blur(100px);pointer-events:none;will-change:transform;background-color:#0145b2;border-radius:300px;width:300px;height:300px;position:fixed;top:0;left:0}#app{z-index:1;position:relative}</style>
+    <script type="module" crossorigin src="/assets/index-D0Uq_TRR.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DF346hrp.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="body-glow"></div>
+    <script>
+      const floatingDiv = document.querySelector('.body-glow');
+      if (floatingDiv) {
+        const halfWidth = floatingDiv.offsetWidth / 2;
+        const halfHeight = floatingDiv.offsetHeight / 2;
+        document.addEventListener(
+          'mousemove',
+          (event) => {
+            const x = event.clientX - halfWidth;
+            const y = event.clientY - halfHeight;
+            floatingDiv.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          },
+          { passive: true },
+        );
+      }
+    </script>
+  </body>
+</html>
