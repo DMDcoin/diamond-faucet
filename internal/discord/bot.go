@@ -36,6 +36,9 @@ const (
 	discordTLSHandshakeTimeout    = 3 * time.Second
 	discordResponseHeaderTimeout  = 15 * time.Second
 	discordExpectContinueTimeout  = 1 * time.Second
+
+	optionAddress  = "address"
+	logFieldUserID = "userID"
 )
 
 type Config struct {
@@ -129,7 +132,7 @@ func (b *Bot) Start(ctx context.Context) error {
 			Options: []*discordgo.ApplicationCommandOption{
 				{
 					Type:        discordgo.ApplicationCommandOptionString,
-					Name:        "address",
+					Name:        optionAddress,
 					Description: "Your 0x wallet address",
 					Required:    true,
 				},
@@ -178,10 +181,10 @@ func (b *Bot) onInteractionCreate(s *discordgo.Session, i *discordgo.Interaction
 	userID, _ := interactionIdentity(i)
 
 	log.WithFields(log.Fields{
-		"command":   data.Name,
-		"userID":    userID,
-		"guildID":   i.GuildID,
-		"channelID": i.ChannelID,
+		"command":      data.Name,
+		logFieldUserID: userID,
+		"guildID":      i.GuildID,
+		"channelID":    i.ChannelID,
 	}).Info("Received Discord slash command")
 
 	switch data.Name {
@@ -207,7 +210,7 @@ func (b *Bot) handleSlashClaim(s *discordgo.Session, i *discordgo.InteractionCre
 		return
 	}
 
-	opt := data.GetOption("address")
+	opt := data.GetOption(optionAddress)
 	if opt == nil {
 		respondEphemeral(s, i, "Please provide a valid `0x` wallet address.")
 		return
@@ -241,9 +244,9 @@ func (b *Bot) handleSlashClaim(s *discordgo.Session, i *discordgo.InteractionCre
 	case out := <-resCh:
 		if out.err != nil {
 			log.WithFields(log.Fields{
-				"userID":  userID,
-				"address": address,
-				"error":   out.err,
+				logFieldUserID: userID,
+				optionAddress:  address,
+				"error":        out.err,
 			}).Warn("Discord faucet claim rejected")
 			respondEphemeral(s, i, formatBackendError(out.err))
 			return
@@ -267,9 +270,9 @@ func (b *Bot) handleSlashClaim(s *discordgo.Session, i *discordgo.InteractionCre
 		out := <-resCh
 		if out.err != nil {
 			log.WithFields(log.Fields{
-				"userID":  userID,
-				"address": address,
-				"error":   out.err,
+				logFieldUserID: userID,
+				optionAddress:  address,
+				"error":        out.err,
 			}).Warn("Deferred Discord faucet claim failed")
 			errMsg := formatBackendError(out.err)
 			if _, err := s.InteractionResponseEdit(i.Interaction, &discordgo.WebhookEdit{

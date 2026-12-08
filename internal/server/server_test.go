@@ -21,13 +21,15 @@ import (
 )
 
 const (
-	addressA   = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
-	addressB   = "0x0000000000000000000000000000000000000002"
-	senderAddr = "0x1111111111111111111111111111111111111111"
-	ipA        = "192.0.2.1"
-	ipB        = "192.0.2.2"
-	discordID1 = "123456789012345678"
-	discordID2 = "987654321098765432"
+	addressA      = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
+	addressB      = "0x0000000000000000000000000000000000000002"
+	senderAddr    = "0x1111111111111111111111111111111111111111"
+	ipA           = "192.0.2.1"
+	ipB           = "192.0.2.2"
+	discordID1    = "123456789012345678"
+	discordID2    = "987654321098765432"
+	testSymbolDMD = "DMD"
+	testCFSecret  = "cf-secret-key"
 )
 
 type MockTxBuilder struct {
@@ -145,7 +147,7 @@ func TestClaimCooldownSurvivesRestartAndSharesWithInternalBotAPI(t *testing.T) {
 		Interval:  1440,
 		DataDir:   dataDir,
 		Payout:    chain.MustParseEther("1"),
-		Symbol:    "DMD",
+		Symbol:    testSymbolDMD,
 		BotSecret: "super-secret-token",
 	}
 	now := time.Date(2026, 12, 4, 0, 0, 0, 0, time.UTC)
@@ -201,7 +203,7 @@ func TestInternalAPIAuthenticationAndHealthz(t *testing.T) {
 
 	srv := setupTestServer(t, builder, &Config{
 		Network:   "DMD",
-		Symbol:    "DMD",
+		Symbol:    testSymbolDMD,
 		Payout:    chain.MustParseEther("0.001"),
 		BotSecret: "correct-secret",
 	})
@@ -254,7 +256,7 @@ func TestMismatchedTurnstileConfigFailsStartup(t *testing.T) {
 	_, err = NewServer(newDefaultMockBuilder(), &Config{
 		Payout:           chain.MustParseEther("1"),
 		TurnstileSiteKey: "0x4AAAAAAGkk0_nD6VGJyAlu",
-		TurnstileSecret:  "cf-secret-key",
+		TurnstileSecret:  testCFSecret,
 	})
 	require.Error(t, err)
 
@@ -262,7 +264,7 @@ func TestMismatchedTurnstileConfigFailsStartup(t *testing.T) {
 	_, err = NewServer(newDefaultMockBuilder(), &Config{
 		Payout:             chain.MustParseEther("1"),
 		TurnstileSiteKey:   "0x4AAAAAAGkk0_nD6VGJyAlu",
-		TurnstileSecret:    "cf-secret-key",
+		TurnstileSecret:    testCFSecret,
 		TurnstileHostnames: "https://faucet.domain.dev",
 	})
 	require.Error(t, err)
@@ -331,7 +333,7 @@ func TestTurnstileVerificationFlow(t *testing.T) {
 		Interval:           1440,
 		DataDir:            t.TempDir(),
 		TurnstileSiteKey:   testSiteKey,
-		TurnstileSecret:    "cf-secret-key",
+		TurnstileSecret:    testCFSecret,
 		TurnstileHostnames: allowedHost,
 	})
 	srv.turnstile.verifyURL = cfServer.URL

@@ -22,13 +22,13 @@ import (
 )
 
 const (
-	transferGasLimit          = uint64(21_000)
-	eip1559BaseFeeMultiplier  = 2
-	DefaultStartupTimeout     = 20 * time.Second
-	DefaultRPCTimeout         = 15 * time.Second
-	nonceRefreshTimeout       = 5 * time.Second
-	txLookupTimeout           = 5 * time.Second
-	DefaultMaxGasPriceGwei    = "100"
+	transferGasLimit         = uint64(21_000)
+	eip1559BaseFeeMultiplier = 2
+	DefaultStartupTimeout    = 20 * time.Second
+	DefaultRPCTimeout        = 15 * time.Second
+	nonceRefreshTimeout      = 5 * time.Second
+	txLookupTimeout          = 5 * time.Second
+	DefaultMaxGasPriceGwei   = "100"
 
 	rpcDialTimeout            = 5 * time.Second
 	rpcTCPKeepAlive           = 30 * time.Second

@@ -80,7 +80,7 @@ func NewFaucetClientWithTimeout(baseURL, secret string, timeout time.Duration) *
 
 func (c *FaucetClient) Claim(ctx context.Context, discordUserID, address string) (*ClaimResponse, error) {
 	payload, err := json.Marshal(map[string]string{
-		"address":         strings.TrimSpace(address),
+		optionAddress:     strings.TrimSpace(address),
 		"discord_user_id": strings.TrimSpace(discordUserID),
 	})
 	if err != nil {

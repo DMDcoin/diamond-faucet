@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	// Register pure-Go SQLite database/sql driver.
 	_ "modernc.org/sqlite"
 )
 

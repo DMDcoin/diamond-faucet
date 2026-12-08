@@ -31,15 +31,16 @@ func TestParsePrefixCommand(t *testing.T) {
 }
 
 func TestAccessPolicyChannelAndRoleRestrictions(t *testing.T) {
-	policy := NewAccessPolicy([]string{"111, 222"}, []string{"roleA", "roleB"})
+	const reqRoleA = "roleA"
+	policy := NewAccessPolicy([]string{"111, 222"}, []string{reqRoleA, "roleB"})
 
 	// Direct message denied when server restrictions exist.
-	ok, reason := policy.CheckAccess("", "111", []string{"roleA"})
+	ok, reason := policy.CheckAccess("", "111", []string{reqRoleA})
 	require.False(t, ok)
 	require.Contains(t, reason, "Discord server")
 
 	// Wrong channel denied with channel mentions.
-	ok, reason = policy.CheckAccess("guild1", "999", []string{"roleA"})
+	ok, reason = policy.CheckAccess("guild1", "999", []string{reqRoleA})
 	require.False(t, ok)
 	require.Contains(t, reason, "<#111>")
 

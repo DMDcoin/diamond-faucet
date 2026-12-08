@@ -27,6 +27,8 @@ const (
 	writeTimeoutHeadroom       = 25 * time.Second
 	defaultPayoutEther         = "1"
 	minRetryAfterSeconds       = int64(1)
+	msgMethodNotAllowed        = "Method not allowed"
+	codeMethodNotAllowed       = "method_not_allowed"
 )
 
 type Server struct {
@@ -166,7 +168,7 @@ func (s *Server) handleClaim() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", http.MethodPost)
-			_ = renderJSON(w, claimResponse{Message: "Method not allowed"}, http.StatusMethodNotAllowed)
+			_ = renderJSON(w, claimResponse{Message: msgMethodNotAllowed}, http.StatusMethodNotAllowed)
 
 			return
 		}
@@ -202,7 +204,7 @@ func (s *Server) handleClaim() http.HandlerFunc {
 		balanceChecked := false
 		if s.turnstile != nil {
 			// Pre-validate address, cooldown, and balance cap before spending single-use Turnstile tokens.
-			if _, err := s.faucet.CheckPreClaimForSubject(claimCtx, req.Address, "web", normalizedIP, ipKey); err != nil {
+			if _, err := s.faucet.CheckPreClaimForSubject(claimCtx, req.Address, faucet.SourceWeb, normalizedIP, ipKey); err != nil {
 				writePublicDomainError(w, err)
 
 				return
@@ -219,7 +221,7 @@ func (s *Server) handleClaim() http.HandlerFunc {
 
 		res, err := s.faucet.Claim(claimCtx, faucet.ClaimInput{
 			Address:        req.Address,
-			Source:         "web",
+			Source:         faucet.SourceWeb,
 			Subject:        normalizedIP,
 			SubjectKeys:    []string{ipKey},
 			BalanceChecked: balanceChecked,
@@ -266,7 +268,7 @@ func (s *Server) handleHealth() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
-			_ = renderJSON(w, healthResponse{Status: "method_not_allowed"}, http.StatusMethodNotAllowed)
+			_ = renderJSON(w, healthResponse{Status: codeMethodNotAllowed}, http.StatusMethodNotAllowed)
 			return
 		}
 		q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("rpc")))
@@ -291,8 +293,8 @@ func (s *Server) handleInternalClaim() http.HandlerFunc {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", http.MethodPost)
 			_ = renderJSON(w, internalClaimResponse{
-				Code:    "method_not_allowed",
-				Message: "Method not allowed",
+				Code:    codeMethodNotAllowed,
+				Message: msgMethodNotAllowed,
 			}, http.StatusMethodNotAllowed)
 			return
 		}
@@ -319,7 +321,7 @@ func (s *Server) handleInternalClaim() http.HandlerFunc {
 
 		res, err := s.faucet.Claim(r.Context(), faucet.ClaimInput{
 			Address:     req.Address,
-			Source:      "discord",
+			Source:      faucet.SourceDiscord,
 			Subject:     userID,
 			SubjectKeys: []string{faucet.DiscordUserKey(userID)},
 		})
@@ -344,8 +346,8 @@ func (s *Server) handleInternalStatus() http.HandlerFunc {
 		if r.Method != http.MethodGet {
 			w.Header().Set("Allow", http.MethodGet)
 			_ = renderJSON(w, internalClaimResponse{
-				Code:    "method_not_allowed",
-				Message: "Method not allowed",
+				Code:    codeMethodNotAllowed,
+				Message: msgMethodNotAllowed,
 			}, http.StatusMethodNotAllowed)
 			return
 		}

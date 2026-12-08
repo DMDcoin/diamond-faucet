@@ -20,6 +20,7 @@ const (
 	senderAddr = "0x1111111111111111111111111111111111111111"
 	addrA      = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
 	addrB      = "0x0000000000000000000000000000000000000002"
+	testIP10   = "192.0.2.10"
 )
 
 type stubChain struct {
@@ -78,9 +79,9 @@ func TestCrossChannelCooldownAndAuditHistory(t *testing.T) {
 	// Web claim succeeds and records audit entry.
 	res, err := svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
-		Subject:     "192.0.2.10",
-		SubjectKeys: []string{IPKey("192.0.2.10")},
+		Source:      SourceWeb,
+		Subject:     testIP10,
+		SubjectKeys: []string{IPKey(testIP10)},
 	})
 	require.NoError(t, err)
 	require.Equal(t, "https://explorer.example.com/tx/"+res.TxHash, res.ExplorerURL)
@@ -88,7 +89,7 @@ func TestCrossChannelCooldownAndAuditHistory(t *testing.T) {
 	// Same wallet claiming via Discord is blocked by shared address cooldown!
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "discord",
+		Source:      SourceDiscord,
 		Subject:     "123456789012345678",
 		SubjectKeys: []string{DiscordUserKey("123456789012345678")},
 	})
@@ -99,7 +100,7 @@ func TestCrossChannelCooldownAndAuditHistory(t *testing.T) {
 	// Different wallet from Discord succeeds, then blocks that Discord user for another wallet.
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrB,
-		Source:      "discord",
+		Source:      SourceDiscord,
 		Subject:     "123456789012345678",
 		SubjectKeys: []string{DiscordUserKey("123456789012345678")},
 	})
@@ -107,7 +108,7 @@ func TestCrossChannelCooldownAndAuditHistory(t *testing.T) {
 
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     "0x0000000000000000000000000000000000000003",
-		Source:      "discord",
+		Source:      SourceDiscord,
 		Subject:     "123456789012345678",
 		SubjectKeys: []string{DiscordUserKey("123456789012345678")},
 	})
@@ -137,7 +138,7 @@ func TestPanicInTransferReleasesReservation(t *testing.T) {
 	require.Panics(t, func() {
 		_, _ = svc.Claim(context.Background(), ClaimInput{
 			Address:     addrA,
-			Source:      "web",
+			Source:      SourceWeb,
 			SubjectKeys: []string{IPKey("198.51.100.1")},
 		})
 	})
@@ -148,7 +149,7 @@ func TestPanicInTransferReleasesReservation(t *testing.T) {
 	}
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
+		Source:      SourceWeb,
 		SubjectKeys: []string{IPKey("198.51.100.1")},
 	})
 	require.NoError(t, err)
@@ -284,7 +285,7 @@ func TestUncertainBroadcastRetainsCooldownReservation(t *testing.T) {
 
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
+		Source:      SourceWeb,
 		Subject:     "192.0.2.55",
 		SubjectKeys: []string{IPKey("192.0.2.55")},
 	})
@@ -296,7 +297,7 @@ func TestUncertainBroadcastRetainsCooldownReservation(t *testing.T) {
 	}
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
+		Source:      SourceWeb,
 		Subject:     "192.0.2.55",
 		SubjectKeys: []string{IPKey("192.0.2.55")},
 	})
@@ -323,15 +324,15 @@ func TestSameClaimantCooldownRecoversTxHashAndSkipsDuplicateBalanceCheck(t *test
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, svc.Close()) })
 
-	_, err = svc.CheckPreClaimForSubject(context.Background(), addrA, "web", "192.0.2.10", IPKey("192.0.2.10"))
+	_, err = svc.CheckPreClaimForSubject(context.Background(), addrA, SourceWeb, testIP10, IPKey(testIP10))
 	require.NoError(t, err)
 	require.Equal(t, 1, balanceLookups)
 
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:        addrA,
-		Source:         "web",
-		Subject:        "192.0.2.10",
-		SubjectKeys:    []string{IPKey("192.0.2.10")},
+		Source:         SourceWeb,
+		Subject:        testIP10,
+		SubjectKeys:    []string{IPKey(testIP10)},
 		BalanceChecked: true,
 	})
 	require.NoError(t, err)
@@ -340,9 +341,9 @@ func TestSameClaimantCooldownRecoversTxHashAndSkipsDuplicateBalanceCheck(t *test
 	// Same claimant retrying receives their previous txHash on CooldownError.
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
-		Subject:     "192.0.2.10",
-		SubjectKeys: []string{IPKey("192.0.2.10")},
+		Source:      SourceWeb,
+		Subject:     testIP10,
+		SubjectKeys: []string{IPKey(testIP10)},
 	})
 	var sameUserErr *CooldownError
 	require.ErrorAs(t, err, &sameUserErr)
@@ -352,7 +353,7 @@ func TestSameClaimantCooldownRecoversTxHashAndSkipsDuplicateBalanceCheck(t *test
 	// A different caller IP hitting addressA's cooldown does NOT receive the first caller's txHash.
 	_, err = svc.Claim(context.Background(), ClaimInput{
 		Address:     addrA,
-		Source:      "web",
+		Source:      SourceWeb,
 		Subject:     "198.51.100.20",
 		SubjectKeys: []string{IPKey("198.51.100.20")},
 	})

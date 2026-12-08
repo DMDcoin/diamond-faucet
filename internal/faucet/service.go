@@ -17,6 +17,11 @@ import (
 )
 
 const (
+	// SourceWeb identifies claims initiated via the public web UI.
+	SourceWeb = "web"
+	// SourceDiscord identifies claims initiated via the Discord bot internal API.
+	SourceDiscord = "discord"
+
 	// DefaultTransferTimeout bounds a single payout transaction submission in Service.Claim.
 	DefaultTransferTimeout  = 25 * time.Second
 	statusCheckTimeout      = 15 * time.Second
@@ -24,6 +29,8 @@ const (
 	recipientBalanceTimeout = 10 * time.Second
 	cooldownTxLookupTimeout = 2 * time.Second
 	senderBalanceCacheTTL   = time.Minute
+
+	logFieldAddress = "address"
 )
 
 var (
@@ -294,9 +301,9 @@ func (s *Service) Claim(ctx context.Context, input ClaimInput) (*ClaimResult, er
 	txHash, err := s.chain.Transfer(txCtx, addr.Hex(), new(big.Int).Set(s.payoutWei))
 	if err != nil {
 		entry := log.WithFields(log.Fields{
-			"error":   err,
-			"address": addr.Hex(),
-			"source":  input.Source,
+			"error":         err,
+			logFieldAddress: addr.Hex(),
+			"source":        input.Source,
 		})
 
 		if errors.Is(err, chain.ErrBroadcastUncertain) {
@@ -329,10 +336,10 @@ func (s *Service) Claim(ctx context.Context, input ClaimInput) (*ClaimResult, er
 	}
 
 	log.WithFields(log.Fields{
-		"txHash":  txHash.Hex(),
-		"address": addr.Hex(),
-		"source":  input.Source,
-		"subject": input.Subject,
+		"txHash":        txHash.Hex(),
+		logFieldAddress: addr.Hex(),
+		"source":        input.Source,
+		"subject":       input.Subject,
 	}).Info("Faucet payout sent successfully")
 
 	return &ClaimResult{
@@ -510,8 +517,8 @@ func (s *Service) checkRecipientBalance(ctx context.Context, addr common.Address
 	bal, err := s.chain.BalanceAt(balCtx, addr)
 	if err != nil {
 		log.WithFields(log.Fields{
-			"address": addr.Hex(),
-			"error":   err,
+			logFieldAddress: addr.Hex(),
+			"error":         err,
 		}).Error("Failed to query recipient balance")
 
 		return fmt.Errorf("%w: unable to verify recipient balance", ErrTransferFailed)
